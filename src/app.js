@@ -1,4 +1,11 @@
-import { addTask, deleteTask, getStats, toggleTask } from "./tasks.js";
+import {
+  TASK_FILTERS,
+  addTask,
+  deleteTask,
+  filterTasks,
+  getStats,
+  toggleTask,
+} from "./tasks.js";
 import { loadTasks, saveTasks } from "./storage.js";
 
 const elements = {
@@ -7,12 +14,16 @@ const elements = {
   error: document.querySelector("#form-error"),
   list: document.querySelector("#task-list"),
   empty: document.querySelector("#empty-state"),
+  emptyTitle: document.querySelector("#empty-title"),
+  emptyText: document.querySelector("#empty-text"),
+  filterButtons: [...document.querySelectorAll("[data-filter]")],
   total: document.querySelector("#stat-total"),
   completed: document.querySelector("#stat-completed"),
   remaining: document.querySelector("#stat-remaining"),
 };
 
 let tasks = loadTasks(window.localStorage);
+let activeFilter = TASK_FILTERS.ALL;
 
 function showError(message) {
   elements.error.textContent = message;
@@ -80,11 +91,31 @@ function createTaskElement(task) {
   return item;
 }
 
+function renderFilters() {
+  for (const button of elements.filterButtons) {
+    const isActive = button.dataset.filter === activeFilter;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  }
+}
+
 function render() {
-  elements.list.replaceChildren(...tasks.map(createTaskElement));
-  elements.empty.hidden = tasks.length > 0;
-  elements.list.hidden = tasks.length === 0;
+  const visibleTasks = filterTasks(tasks, activeFilter);
+
+  elements.list.replaceChildren(...visibleTasks.map(createTaskElement));
+  elements.list.hidden = visibleTasks.length === 0;
+  elements.empty.hidden = visibleTasks.length > 0;
+
+  if (tasks.length === 0) {
+    elements.emptyTitle.textContent = "لا توجد مهام بعد";
+    elements.emptyText.textContent = "ابدأ بإضافة أول مهمة لك من الحقل أعلاه.";
+  } else if (visibleTasks.length === 0) {
+    elements.emptyTitle.textContent = "لا توجد مهام مطابقة";
+    elements.emptyText.textContent = "جرّب اختيار فلتر آخر أو أضف مهمة جديدة.";
+  }
+
   renderStats();
+  renderFilters();
 }
 
 elements.form.addEventListener("submit", (event) => {
@@ -98,6 +129,13 @@ elements.form.addEventListener("submit", (event) => {
   }
 
   tasks = result.tasks;
+
+  // المهمة الجديدة غير مكتملة، لذا ننتقل من "مكتملة" إلى "قيد التنفيذ"
+  // حتى تظهر المهمة مباشرة بدل أن تبدو الإضافة بلا أثر.
+  if (activeFilter === TASK_FILTERS.COMPLETED) {
+    activeFilter = TASK_FILTERS.OPEN;
+  }
+
   elements.input.value = "";
   clearError();
   persist();
@@ -108,5 +146,15 @@ elements.form.addEventListener("submit", (event) => {
 elements.input.addEventListener("input", () => {
   if (!elements.error.hidden) clearError();
 });
+
+for (const button of elements.filterButtons) {
+  button.addEventListener("click", () => {
+    const nextFilter = button.dataset.filter;
+    if (nextFilter === activeFilter) return;
+
+    activeFilter = nextFilter;
+    render();
+  });
+}
 
 render();

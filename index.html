@@ -56,12 +56,42 @@
           <p id="form-error" class="form-error" role="alert" hidden></p>
         </form>
 
+        <div class="filter-bar" role="group" aria-label="تصفية المهام">
+          <button
+            type="button"
+            class="filter-button is-active"
+            data-filter="all"
+            aria-pressed="true"
+            aria-controls="task-list"
+          >
+            الكل
+          </button>
+          <button
+            type="button"
+            class="filter-button"
+            data-filter="open"
+            aria-pressed="false"
+            aria-controls="task-list"
+          >
+            قيد التنفيذ
+          </button>
+          <button
+            type="button"
+            class="filter-button"
+            data-filter="completed"
+            aria-pressed="false"
+            aria-controls="task-list"
+          >
+            مكتملة
+          </button>
+        </div>
+
         <ul id="task-list" class="task-list" aria-live="polite"></ul>
 
         <div id="empty-state" class="empty-state">
           <div class="empty-icon" aria-hidden="true">✓</div>
-          <h2>لا توجد مهام بعد</h2>
-          <p>ابدأ بإضافة أول مهمة لك من الحقل أعلاه.</p>
+          <h2 id="empty-title">لا توجد مهام بعد</h2>
+          <p id="empty-text">ابدأ بإضافة أول مهمة لك من الحقل أعلاه.</p>
         </div>
       </section>
 
