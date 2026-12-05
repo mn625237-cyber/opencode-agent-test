@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>OpenCode Agent Test — إدارة المهام</title>
+    <meta
+      name="description"
+      content="تطبيق عربي بسيط لإدارة المهام مع حفظ محلي على هذا الجهاز."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="hero">
+        <p class="eyebrow">OpenCode Agent Test</p>
+        <h1>مهامي اليومية</h1>
+        <p class="hero-text">
+          أضف مهامك، تابع إنجازك، واحفظ تقدمك تلقائيًا على هذا الجهاز.
+        </p>
+      </header>
+
+      <section class="stats" aria-label="ملخص المهام" aria-live="polite">
+        <article class="stat-card">
+          <span id="stat-total" class="stat-value">0</span>
+          <span class="stat-label">الإجمالي</span>
+        </article>
+        <article class="stat-card stat-card--done">
+          <span id="stat-completed" class="stat-value">0</span>
+          <span class="stat-label">مكتملة</span>
+        </article>
+        <article class="stat-card stat-card--open">
+          <span id="stat-remaining" class="stat-value">0</span>
+          <span class="stat-label">متبقية</span>
+        </article>
+      </section>
+
+      <section class="panel" aria-labelledby="new-task-title">
+        <h2 id="new-task-title" class="sr-only">إضافة مهمة جديدة</h2>
+
+        <form id="task-form" class="task-form" novalidate>
+          <label for="task-input">مهمة جديدة</label>
+          <div class="input-row">
+            <input
+              id="task-input"
+              name="title"
+              type="text"
+              maxlength="200"
+              placeholder="مثال: مراجعة تقرير المشروع"
+              autocomplete="off"
+              required
+            />
+            <button type="submit" class="primary-button">إضافة</button>
+          </div>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+        </form>
+
+        <ul id="task-list" class="task-list" aria-live="polite"></ul>
+
+        <div id="empty-state" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">✓</div>
+          <h2>لا توجد مهام بعد</h2>
+          <p>ابدأ بإضافة أول مهمة لك من الحقل أعلاه.</p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>حفظ محلي تلقائي عبر <code>localStorage</code></span>
+        <span aria-hidden="true">•</span>
+        <span>مشروع تجريبي بواسطة OpenCode</span>
+      </footer>
+    </main>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
