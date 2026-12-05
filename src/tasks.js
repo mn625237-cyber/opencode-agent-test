@@ -1,5 +1,11 @@
 export const MAX_TITLE_LENGTH = 200;
 
+export const TASK_FILTERS = Object.freeze({
+  ALL: "all",
+  OPEN: "open",
+  COMPLETED: "completed",
+});
+
 export function normalizeTitle(value) {
   if (typeof value !== "string") return "";
   return value.trim().replace(/\s+/g, " ");
@@ -54,6 +60,18 @@ export function toggleTask(tasks, id) {
 
 export function deleteTask(tasks, id) {
   return tasks.filter((task) => task.id !== id);
+}
+
+export function filterTasks(tasks, filter = TASK_FILTERS.ALL) {
+  switch (filter) {
+    case TASK_FILTERS.OPEN:
+      return tasks.filter((task) => !task.completed);
+    case TASK_FILTERS.COMPLETED:
+      return tasks.filter((task) => task.completed);
+    case TASK_FILTERS.ALL:
+    default:
+      return tasks;
+  }
 }
 
 export function getStats(tasks) {
