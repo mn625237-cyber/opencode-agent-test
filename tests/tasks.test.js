@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import {
   MAX_TITLE_LENGTH,
+  TASK_FILTERS,
   addTask,
   createTask,
   deleteTask,
+  filterTasks,
   getStats,
   normalizeTasks,
   toggleTask,
@@ -122,6 +124,60 @@ describe("getStats", () => {
 
   test("يعيد أصفارًا لقائمة فارغة", () => {
     expect(getStats([])).toEqual({ total: 0, completed: 0, remaining: 0 });
+  });
+});
+
+describe("filterTasks", () => {
+  const tasks = [
+    { ...baseTask, id: "1", completed: true },
+    { ...baseTask, id: "2", completed: false },
+    { ...baseTask, id: "3", completed: true },
+    { ...baseTask, id: "4", completed: false },
+  ];
+
+  test("الكل يعيد جميع المهام", () => {
+    expect(filterTasks(tasks, TASK_FILTERS.ALL)).toEqual(tasks);
+  });
+
+  test("قيد التنفيذ يعيد المهام غير المكتملة فقط", () => {
+    expect(filterTasks(tasks, TASK_FILTERS.OPEN).map((task) => task.id)).toEqual([
+      "2",
+      "4",
+    ]);
+  });
+
+  test("مكتملة يعيد المهام المكتملة فقط", () => {
+    expect(
+      filterTasks(tasks, TASK_FILTERS.COMPLETED).map((task) => task.id)
+    ).toEqual(["1", "3"]);
+  });
+
+  test("فلتر غير معروف يعود إلى عرض الكل", () => {
+    expect(filterTasks(tasks, "unknown")).toEqual(tasks);
+  });
+
+  test("يعيد قائمة فارغة عند عدم وجود نتائج", () => {
+    expect(filterTasks([], TASK_FILTERS.OPEN)).toEqual([]);
+    expect(
+      filterTasks([{ ...baseTask, completed: false }], TASK_FILTERS.COMPLETED)
+    ).toEqual([]);
+  });
+
+  test("لا يعدل المصفوفة الأصلية", () => {
+    const original = [...tasks];
+    filterTasks(tasks, TASK_FILTERS.OPEN);
+    expect(tasks).toEqual(original);
+  });
+
+  test("الإحصاءات تبقى مبنية على جميع المهام لا على نتيجة الفلتر", () => {
+    const visible = filterTasks(tasks, TASK_FILTERS.OPEN);
+
+    expect(visible).toHaveLength(2);
+    expect(getStats(tasks)).toEqual({
+      total: 4,
+      completed: 2,
+      remaining: 2,
+    });
   });
 });
 

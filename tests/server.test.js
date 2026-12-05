@@ -27,6 +27,17 @@ describe("static server", () => {
     expect(html).toContain('id="task-list"');
   });
 
+  test("يتضمن أزرار تصفية المهام", async () => {
+    const response = await fetch(`${baseUrl}/`);
+    const html = await response.text();
+
+    expect(html).toContain('aria-label="تصفية المهام"');
+    expect(html).toContain('data-filter="all"');
+    expect(html).toContain('data-filter="open"');
+    expect(html).toContain('data-filter="completed"');
+    expect(html).toContain('aria-pressed="true"');
+  });
+
   test("يخدم CSS وJavaScript", async () => {
     const css = await fetch(`${baseUrl}/styles.css`);
     expect(css.status).toBe(200);
